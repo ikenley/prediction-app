@@ -117,8 +117,7 @@ const SharedPredictionModal = ({
               </Form.Label>
               <Col sm={1}>{numeral(prediction.probability).format("0%")}</Col>
               <Col sm={9}>
-                <Form.Control
-                  type="range"
+                <Form.Range
                   min={0}
                   max={1}
                   step={0.01}
@@ -194,8 +193,7 @@ const SharedPredictionModal = ({
                 </Form.Label>
                 <Col sm={1}>{numeral(probability).format("0%")}</Col>
                 <Col sm={9}>
-                  <Form.Control
-                    type="range"
+                  <Form.Range
                     min={0}
                     max={1}
                     step={0.01}

@@ -18,7 +18,7 @@ const NavbarMain = () => {
         id="basic-navbar-nav"
         className="d-flex justify-content-between"
       >
-        <Nav className="mr-auto nav-links">
+        <Nav className="me-auto nav-links">
           <NavLink
             className={({ isActive }) =>
               isActive ? "nav-link active" : "nav-link"

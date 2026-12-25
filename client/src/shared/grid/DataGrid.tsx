@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo } from "react";
 import { useTable, useFlexLayout, useFilters, useSortBy } from "react-table";
-import { FixedSizeList } from "react-window";
+import { FixedSizeList, ListChildComponentProps } from "react-window";
 import AutoSizer from "react-virtualized-auto-sizer";
 import scrollbarWidth from "../scrollbarWidth";
 import { noop } from "lodash";
@@ -96,7 +96,7 @@ function Table({
   }, []);
 
   const RenderRow = useCallback(
-    ({ index, style }) => {
+    ({ index, style }: ListChildComponentProps) => {
       const row = rows[index];
       prepareRow(row);
       const styleProps: any = {

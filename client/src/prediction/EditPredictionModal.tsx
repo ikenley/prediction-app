@@ -133,8 +133,7 @@ const EditPredictionModal = ({
             </Form.Label>
             <Col sm={1}>{numeral(tmpPrediction.probability).format("0%")}</Col>
             <Col sm={9}>
-              <Form.Control
-                type="range"
+              <Form.Range
                 min={0}
                 max={1}
                 step={0.01}
@@ -192,14 +191,12 @@ const EditPredictionModal = ({
               </Form.Label>
               <Col sm={10}>
                 <div className="input-group mb-3">
-                  <div className="input-group-prepend">
-                    <Button
-                      onClick={copyToClipboard}
-                      title="Copy share link to clipboard"
-                    >
-                      <i className="fas fa-copy"></i>
-                    </Button>
-                  </div>
+                  <Button
+                    onClick={copyToClipboard}
+                    title="Copy share link to clipboard"
+                  >
+                    <i className="fas fa-copy"></i>
+                  </Button>
                   <Form.Control
                     ref={shareLinkRef}
                     name="revisitOn"
