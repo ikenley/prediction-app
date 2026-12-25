@@ -12,17 +12,20 @@ namespace PredictionApi.Models
 
         private readonly ISharedPredictionService _sharedPredictionService;
         private IUserService _userService;
+        private readonly IReminderScheduler _reminderScheduler;
         private readonly DataContext _dataContext;
 
         public PredictionService(
             DataContext dataContext,
             ISharedPredictionService sharedPredictionService,
-            IUserService userService
+            IUserService userService,
+            IReminderScheduler reminderScheduler
         )
         {
             this._dataContext = dataContext;
             this._sharedPredictionService = sharedPredictionService;
             this._userService = userService;
+            this._reminderScheduler = reminderScheduler;
         }
 
         public async Task<Prediction> CreateAsync(string userId, Prediction prediction)
@@ -43,6 +46,7 @@ namespace PredictionApi.Models
 
             this._dataContext.Add(p);
             await this._dataContext.SaveChangesAsync();
+            await this._reminderScheduler.ScheduleAsync(p);
 
             return p;
         }
@@ -77,7 +81,7 @@ namespace PredictionApi.Models
 
         public async Task<Prediction> UpdateAsync(string userId, Prediction prediction)
         {
-            var p = await GetByIdAsync(userId, prediction.Id, false);
+            var p = await GetOwnedByIdAsync(userId, prediction.Id);
 
             p.Name = prediction.Name;
             p.Probability = prediction.Probability;
@@ -87,15 +91,32 @@ namespace PredictionApi.Models
             p.LastUpdated = DateTime.Now;
 
             await this._dataContext.SaveChangesAsync();
+            await this._reminderScheduler.ScheduleAsync(p);
 
             return p;
         }
 
         public async Task DeleteAsync(string userId, Guid id)
         {
-            var prediction = await GetByIdAsync(userId, id, false);
+            var prediction = await GetOwnedByIdAsync(userId, id);
             this._dataContext.Predictions.Remove(prediction);
             await this._dataContext.SaveChangesAsync();
+            await this._reminderScheduler.CancelAsync(id);
+        }
+
+        /// <summary>
+        /// Gets a prediction to modify. Unlike GetByIdAsync, sharing doesn't grant access: only the owner has it.
+        /// </summary>
+        private async Task<Prediction> GetOwnedByIdAsync(string userId, Guid id)
+        {
+            var prediction = await GetByIdAsync(userId, id, false);
+
+            if (prediction.UserId != userId)
+            {
+                throw new UnauthorizedAccessException("Only the owner can modify a prediction");
+            }
+
+            return prediction;
         }
     }
 }

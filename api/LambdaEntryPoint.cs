@@ -40,9 +40,6 @@ public class LambdaEntryPoint :
         var ssmClient = new Amazon.SimpleSystemsManagement.AmazonSimpleSystemsManagementClient();
         var ssmParamLoader = new SsmParamLoader(ssmClient);
         ssmParamLoader.LoadToEnv(connectionStringParamName, "CONNECTION_STRING").GetAwaiter().GetResult();
-
-        var connectionString = Environment.GetEnvironmentVariable("CONNECTION_STRING");
-        Console.WriteLine($"connectionString={connectionString}");
     }
 
 

@@ -18,6 +18,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using System.IdentityModel.Tokens.Jwt;
 using Microsoft.IdentityModel.Tokens;
 using DotNetEnv;
+using Amazon.Scheduler;
 
 namespace PredictionApi
 {
@@ -50,6 +51,15 @@ namespace PredictionApi
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<ISharedPredictionService, SharedPredictionService>();
             services.AddScoped<IPredictionService, PredictionService>();
+
+            // Fail fast: scheduling happens inside API requests, which API Gateway cuts off at 30 seconds
+            services.AddSingleton<IAmazonScheduler>(_ => new AmazonSchedulerClient(new AmazonSchedulerConfig
+            {
+                Timeout = TimeSpan.FromSeconds(5),
+                MaxErrorRetry = 1,
+            }));
+            services.AddSingleton(ReminderSchedulerOptions.FromEnvironment());
+            services.AddScoped<IReminderScheduler, ReminderScheduler>();
 
             // Add authentication
             JwtSecurityTokenHandler.DefaultInboundClaimTypeMap.Clear();
